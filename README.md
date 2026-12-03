@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TripDesk: HR travel app (first version)
 
-## Getting Started
+Internal travel tool: employees raise trip requests, managers and HR approve them,
+HR books flights and hotels after comparing options side by side.
 
-First, run the development server:
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev     # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Use **"Viewing as"** (top right) to switch between demo people:
+Priya (HR), Daniel and Mei (managers), Arjun, Sara and Tom (employees).
+"Reset demo data" in the sidebar restores the sample requests.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Roles and flow
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+Employee submits ─► Manager approves ─► HR approves ─► HR compares fares and books
+                    └ reject            └ reject
+```
+- A manager's own request skips the manager step and goes to HR.
+- HR can override a stuck manager step.
+- Traveller can cancel until booked; HR can cancel a booking.
+- Every step lands in the request's approval trail with an optional comment.
 
-## Learn More
+## Screens
+| Route | Who | What |
+|---|---|---|
+| `/` | all | Role-aware dashboard: what waits for you, spend |
+| `/requests/new` | all | Raise a request |
+| `/requests` | all | List with status filters and search (scoped by role) |
+| `/requests/[id]` | all | Details, approve/reject, approval trail, fare check, HR booking |
+| `/approvals` | manager, HR | Approval queue with inline approve/reject |
+| `/compare` | all | Flight and hotel comparison: sort, filter, tick up to 3 for side by side |
+| `/bookings` | HR | Confirmed bookings, to-book queue, spend by department |
 
-To learn more about Next.js, take a look at the following resources:
+## What is placeholder
+- **Fares are sample data** (`src/lib/sample-data.ts`), generated per route. Replace
+  `searchFlights` / `searchHotels` with a real provider.
+- **Travel policy numbers** (`src/lib/policy.ts`) are guesses: hotel nightly caps per city,
+  business class only on 6h+ flights.
+- **Data lives in the browser** (`src/lib/store.tsx`, localStorage). `supabase/schema.sql`
+  is the drafted database with row-level security, ready to apply.
+- No login yet. Supabase Auth replaces the "Viewing as" switcher.
+- Currency is USD.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Dev mode may log "Could not validate instant navigation" notices; they go away when
+pages load data from Supabase on the server.
